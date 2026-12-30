@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="365 Хөтөч" />
+  <title>Өдөр тутмын 365 хоногийн чек-лист</title>
+
+  <!-- Inline Web App Manifest (PWA) -->
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Өдөр тутмын 365 хоногийн чек-лист&quot;,&quot;short_name&quot;:&quot;365 Хөтөч&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#0f172a&quot;,&quot;theme_color&quot;:&quot;#4f46e5&quot;}" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* Custom scrollbar for sleek feel */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    /* Breathing circle smooth transitions */
+    .breath-circle {
+      transition: transform 1s ease-in-out, box-shadow 1s ease-in-out, background-color 0.8s ease;
+    }
+    .phase-inhale {
+      transform: scale(1.38);
+      transition-duration: 4s;
+    }
+    .phase-hold {
+      transform: scale(1.38);
+      transition-duration: 2s;
+    }
+    .phase-exhale {
+      transform: scale(0.92);
+      transition-duration: 6s;
+    }
+    .phase-rest {
+      transform: scale(0.92);
+      transition-duration: 2s;
+    }
+    /* Checkbox animation */
+    input[type="checkbox"]:checked + div .check-box {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+    }
+    input[type="checkbox"]:checked + div .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-icon {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* Safe area bottom padding for mobile */
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Main App Container -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col relative pb-24">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-50/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight tracking-tight">365 Хөтөч</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Өдөр тутмын чек-лист</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Streak Badge -->
+        <div id="header-streak-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+          <span>🔥</span>
+          <span id="streak-count-top">0</span>
+          <span class="hidden sm:inline">хоног</span>
+        </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="theme-toggle" aria-label="Өнгөний горим солих" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px] whitespace-nowrap">
+      Хадгалагдлаа
+    </div>
+
+    <!-- Custom Modal for Meditation Complete -->
+    <div id="meditation-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl">
+          ✨
+        </div>
+        <h3 class="text-lg font-bold">Бясалгал амжилттай дууслаа!</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Өнөөдрийн "10–15 мин Амьсгалын бясалгал" хэсгийг автоматаар чагталж тэмдэглэх үү?
+        </p>
+        <div class="flex gap-2.5 pt-2">
+          <button id="modal-cancel" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm active:scale-95 transition">
+            Үгүй
+          </button>
+          <button id="modal-confirm" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-semibold text-sm shadow-sm active:scale-95 transition">
+            Тийм, тэмдэглэх
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: ӨНӨӨДӨР (Dashboard / Checklist) -->
+    <main id="tab-today" class="px-4 py-4 space-y-4 flex-1">
+
+      <!-- Date Navigation & Day Counter Card -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="prev-day-btn" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition" aria-label="Өмнөх өдөр">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+
+          <div class="text-center flex-1">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              <span id="day-of-year-label">Өдөр 1 / 365</span>
+              <span id="today-pill" class="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/70 text-[10px]">ӨНӨӨДӨР</span>
+            </div>
+            <h2 id="current-date-label" class="text-base font-bold mt-0.5">2026 оны 12 сарын 30</h2>
+          </div>
+
+          <button id="next-day-btn" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition" aria-label="Дараагийн өдөр">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Quick jump to Today if browsing other date -->
+        <div id="jump-today-wrap" class="hidden justify-center">
+          <button id="jump-today-btn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 active:scale-95 transition">
+            Өнөөдөр рүү буцах
+          </button>
+        </div>
+
+        <!-- Daily Progress Bar -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-xs font-medium">
+            <span class="text-slate-500 dark:text-slate-400">Өдрийн гүйцэтгэл</span>
+            <span id="daily-progress-text" class="font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="daily-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category 1: Витамин & Нэмэлт -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">💊</span>
+          <h3 class="text-sm font-bold tracking-tight">Витамин & Нэмэлт</h3>
+        </div>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="vitamins.protein" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Уураг (Protein)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Бэлтгэлийн дараа эсвэл өдрийн хэрэгцээнд</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="vitamins.creatine" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Креатин (Creatine - 3–5 г)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Өдөр бүр тогтмол уух</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="vitamins.vitD" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Витамин D</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Өглөө эсвэл өдрийн хоолтой хамт</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="vitamins.magnesium" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Магни (Magnesium)</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Орой унтахын өмнө булчин амраахад</p>
+            </div>
+          </div>
+        </label>
+      </section>
+
+      <!-- Category 2: Gym (Үндсэн дасгалууд) -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">🏋️</span>
+          <h3 class="text-sm font-bold tracking-tight">Gym (Үндсэн дасгалууд)</h3>
+        </div>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="gym.back" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Нуруу</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Lat Pulldown / Pull-ups & Row</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="gym.upper" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Өдөр / Дээд бие</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Bench Press / Chest Press & Shoulder Press</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="gym.legs" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Хөл</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Squat / Leg Press & Romanian Deadlift</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none">
+          <input type="checkbox" data-field="gym.accessory" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold">Туслах / Сунгалт</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Triceps/Biceps, Core эсвэл 10 мин сунгалт</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="block cursor-pointer select-none pt-1 border-t border-slate-100 dark:border-slate-800">
+          <input type="checkbox" data-field="meditation" class="sr-only" />
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 transition active:scale-[0.99]">
+            <div class="check-box w-6 h-6 rounded-lg border-2 border-indigo-300 dark:border-indigo-700 flex items-center justify-center shrink-0 transition">
+              <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold text-indigo-950 dark:text-indigo-100">10–15 мин Амьсгалын бясалгал</p>
+              <p class="text-[11px] text-indigo-600 dark:text-indigo-300">"Бясалгал" цэснээс таймераа асааж хийнэ</p>
+            </div>
+            <button type="button" onclick="switchTab('meditation')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[11px] font-semibold shrink-0 active:scale-95 transition">
+              Эхлэх
+            </button>
+          </div>
+        </label>
+      </section>
+
+      <!-- Category 3: Ажил & Гол 3 зорилт -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">🎯</span>
+          <h3 class="text-sm font-bold tracking-tight">Ажил & Гол 3 зорилт</h3>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label class="cursor-pointer shrink-0">
+            <input type="checkbox" data-field="goals.0.done" class="sr-only" />
+            <div>
+              <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center transition">
+                <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+            </div>
+          </label>
+          <input type="text" data-field="goals.0.text" placeholder="1-р гол зорилт..." class="flex-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label class="cursor-pointer shrink-0">
+            <input type="checkbox" data-field="goals.1.done" class="sr-only" />
+            <div>
+              <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center transition">
+                <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+            </div>
+          </label>
+          <input type="text" data-field="goals.1.text" placeholder="2-р гол зорилт..." class="flex-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <label class="cursor-pointer shrink-0">
+            <input type="checkbox" data-field="goals.2.done" class="sr-only" />
+            <div>
+              <div class="check-box w-6 h-6 rounded-lg border-2 border-slate-300 dark:border-slate-600 flex items-center justify-center transition">
+                <svg class="check-icon w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+            </div>
+          </label>
+          <input type="text" data-field="goals.2.text" placeholder="3-р гол зорилт..." class="flex-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </section>
+
+      <!-- Category 4: Талархал (Tacksamhet) -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">🙏</span>
+          <h3 class="text-sm font-bold tracking-tight">Талархал (Tacksamhet)</h3>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Өнөөдөр талархах 1–3 зүйлээ бичээрэй:</p>
+        <input type="text" data-field="gratitude.0" placeholder="1. ..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input type="text" data-field="gratitude.1" placeholder="2. ..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input type="text" data-field="gratitude.2" placeholder="3. ..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </section>
+
+      <!-- Category 5: Сэтгэл санаа & Дүгнэлт -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📊</span>
+          <h3 class="text-sm font-bold tracking-tight">Сэтгэл санаа & Дүгнэлт</h3>
+        </div>
+
+        <!-- Mood Selector -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Сэтгэл санаа (1–5)</p>
+          <div class="grid grid-cols-5 gap-2" id="mood-selector">
+            <button type="button" data-mood="1" class="mood-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl active:scale-95 transition border-2 border-transparent">😞</button>
+            <button type="button" data-mood="2" class="mood-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl active:scale-95 transition border-2 border-transparent">😐</button>
+            <button type="button" data-mood="3" class="mood-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl active:scale-95 transition border-2 border-transparent">🙂</button>
+            <button type="button" data-mood="4" class="mood-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl active:scale-95 transition border-2 border-transparent">😄</button>
+            <button type="button" data-mood="5" class="mood-btn py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-2xl active:scale-95 transition border-2 border-transparent">🔥</button>
+          </div>
+        </div>
+
+        <!-- Stress Selector -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Стрессийн түвшин (1=Тайван, 5=Өндөр)</p>
+          <div class="grid grid-cols-5 gap-2" id="stress-selector">
+            <button type="button" data-stress="1" class="stress-btn py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold active:scale-95 transition border-2 border-transparent">1</button>
+            <button type="button" data-stress="2" class="stress-btn py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold active:scale-95 transition border-2 border-transparent">2</button>
+            <button type="button" data-stress="3" class="stress-btn py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold active:scale-95 transition border-2 border-transparent">3</button>
+            <button type="button" data-stress="4" class="stress-btn py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold active:scale-95 transition border-2 border-transparent">4</button>
+            <button type="button" data-stress="5" class="stress-btn py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold active:scale-95 transition border-2 border-transparent">5</button>
+          </div>
+        </div>
+
+        <!-- Daily 1-sentence Reflection -->
+        <div class="space-y-1.5">
+          <p class="text-xs font-medium text-slate-600 dark:text-slate-400">Өнөөдрийн ганц өгүүлбэрийн дүгнэлт</p>
+          <textarea data-field="reflection" rows="2" placeholder="Өнөөдөр юу сурав, юу амжив?" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: БЯСАЛГАЛ (Breathing & Meditation Timer) -->
+    <main id="tab-meditation" class="hidden px-4 py-4 space-y-5 flex-1">
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center space-y-5">
+        <div>
+          <h2 class="text-lg font-bold">Амьсгалын бясалгал</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">4 сек авах · 2 сек тогтоох · 6 сек гаргах · 2 сек хүлээх</p>
+        </div>
+
+        <!-- Duration Picker -->
+        <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" data-duration="600" class="dur-btn px-5 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+            10 мин
+          </button>
+          <button type="button" data-duration="900" class="dur-btn px-5 py-2 rounded-xl text-xs font-bold transition text-slate-500 dark:text-slate-400">
+            15 мин
+          </button>
+        </div>
+
+        <!-- Animated Breathing Circle -->
+        <div class="relative w-56 h-56 mx-auto flex items-center justify-center my-4">
+          <div class="absolute inset-4 rounded-full bg-indigo-500/10 dark:bg-indigo-400/10 blur-xl"></div>
+          <div id="breath-circle" class="breath-circle w-36 h-36 rounded-full bg-indigo-600/20 dark:bg-indigo-500/25 border-2 border-indigo-500 flex flex-col items-center justify-center shadow-lg">
+            <span id="breath-phase-label" class="text-sm font-bold text-indigo-700 dark:text-indigo-300 tracking-wide">БЭЛЭН</span>
+            <span id="breath-phase-sec" class="text-3xl font-extrabold text-indigo-900 dark:text-white mt-1 tabular-nums">4</span>
+          </div>
+        </div>
+
+        <!-- Remaining Session Time -->
+        <div class="text-2xl font-bold tabular-nums tracking-tight" id="session-time-left">10:00</div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-center gap-3">
+          <button id="breath-reset-btn" class="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm active:scale-95 transition">
+            Дахин
+          </button>
+          <button id="breath-start-btn" class="px-8 py-3 rounded-2xl bg-indigo-600 text-white font-semibold text-sm shadow-md active:scale-95 transition">
+            Эхлэх
+          </button>
+        </div>
+      </section>
+
+      <!-- Step-by-step Quick Guide -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <span>🧘</span> Алхамчилсан гарын авлага
+        </h3>
+
+        <div class="space-y-2.5 text-xs">
+          <div id="guide-step-1" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-transparent transition">
+            <p class="font-bold text-indigo-600 dark:text-indigo-400">0:00 – 2:00 · Бэлтгэл & Төвлөрөл</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Мөрөө суллаж, эрүү болон хөмсгөө амраа. Нүдээ аниад агаар хэрхэн орж, гарч байгааг ажигла.</p>
+          </div>
+
+          <div id="guide-step-2" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-transparent transition">
+            <p class="font-bold text-indigo-600 dark:text-indigo-400">2:00 – 10:00 · Үндсэн хэмнэл (4–2–6–2)</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Хамраараа 4 сек авч, 2 сек тогтоогоод, 6 сек удаан гарга, 2 сек хүлээ. Бодол орж ирвэл зөөлөн орхиод амьсгалдаа буцаж ир.</p>
+          </div>
+
+          <div id="guide-step-3" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-transparent transition">
+            <p class="font-bold text-indigo-600 dark:text-indigo-400">10:00 – 13:30 · Биеийг суллах Body Scan</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Амьсгал гаргах бүрд анхаарлаа шилжүүл: <strong>Хөл → Гуя/Ташаа → Доод нуруу → Дал/Мөр → Хүзүү</strong>.</p>
+          </div>
+
+          <div id="guide-step-4" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-transparent transition">
+            <p class="font-bold text-indigo-600 dark:text-indigo-400">13:30 – 15:00 · Төгсгөл & Талархал</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">2 удаа гүнзгий амьсгал авч гаргаад, өнөөдөр талархах 1 зүйлийг санан нүдээ аажмаар нээ.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: ТҮҮХ (Progress & 365-Day History) -->
+    <main id="tab-history" class="hidden px-4 py-4 space-y-4 flex-1">
+      <!-- Stats Grid -->
+      <section class="grid grid-cols-2 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Нийт идэвхтэй өдөр</p>
+          <p id="stat-total-days" class="text-2xl font-extrabold mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Одоогийн тасралтгүй</p>
+          <p class="text-2xl font-extrabold mt-1 text-amber-500"><span id="stat-streak">0</span> <span class="text-sm font-semibold">хоног</span></p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Дундаж сэтгэл санаа</p>
+          <p id="stat-avg-mood" class="text-2xl font-extrabold mt-1">—</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Gym / Бэлтгэлийн өдөр</p>
+          <p id="stat-gym-days" class="text-2xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0</p>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Витамин уусан нийт өдөр</p>
+          <p id="stat-vitamins" class="text-lg font-bold mt-0.5">0 удаа</p>
+        </div>
+        <span class="text-2xl">💊</span>
+      </section>
+
+      <!-- Heatmap Grid (Recent 91 days / 13 weeks) -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">Сүүлийн 90 хоногийн идэвх</h3>
+          <div class="flex items-center gap-1 text-[10px] text-slate-400">
+            <span>Бага</span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-800"></span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-indigo-300 dark:bg-indigo-800"></span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>
+            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>
+            <span>Их</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="grid grid-cols-10 gap-1.5"></div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Өдөр дээр дарж тухайн өдрийн бүртгэлийг үзэх эсвэл засах боломжтой.</p>
+      </section>
+
+      <!-- Data Export -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">Өгөгдөл нөөцлөх (Backup)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Бүх 365 хоногийн бүртгэлийг утсан дээрээ хадгалж авах.</p>
+        <div class="flex gap-2.5">
+          <button id="export-csv-btn" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-semibold text-xs shadow-sm active:scale-95 transition">
+            CSV татах (Excel)
+          </button>
+          <button id="export-json-btn" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-xs active:scale-95 transition">
+            JSON татах
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (App-like PWA Feel) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-lg bg-white/90 dark:bg-slate-900/90 border-t border-slate-200/80 dark:border-slate-800 safe-bottom">
+      <div class="max-w-lg mx-auto grid grid-cols-3 pt-2 pb-1 px-2">
+        <button type="button" data-tab="today" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-600 dark:text-indigo-400 transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Өнөөдөр</span>
+        </button>
+
+        <button type="button" data-tab="meditation" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Бясалгал</span>
+        </button>
+
+        <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 dark:text-slate-400 transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-0.5">Түүх</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. State & Storage Helpers
+    // =========================================================
+    const STORAGE_KEY = 'daily_365_tracker_data_v1';
+    const THEME_KEY = 'daily_365_theme';
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      return Math.floor(diff / oneDay);
+    }
+
+    function formatMongolianDate(date) {
+      return `${date.getFullYear()} оны ${date.getMonth() + 1} сарын ${date.getDate()}`;
+    }
+
+    function getDefaultDayData() {
+      return {
+        vitamins: { protein: false, creatine: false, vitD: false, magnesium: false },
+        gym: { back: false, upper: false, legs: false, accessory: false },
+        meditation: false,
+        goals: [
+          { done: false, text: '' },
+          { done: false, text: '' },
+          { done: false, text: '' }
+        ],
+        gratitude: ['', '', ''],
+        mood: 0,
+        stress: 0,
+        reflection: ''
+      };
+    }
+
+    function loadAllData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAllData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('Хадгалахад алдаа гарлаа');
+      }
+    }
+
+    let allData = loadAllData();
+    let selectedDate = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
+
+    function getDayData(dateKey) {
+      if (!allData[dateKey]) {
+        allData[dateKey] = getDefaultDayData();
+      }
+      return allData[dateKey];
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 1800);
+    }
+
+    // =========================================================
+    // 2. Theme Handling (Dark / Light)
+    // =========================================================
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // =========================================================
+    // 3. Completion & Streak Logic
+    // =========================================================
+    function calculateCompletion(day) {
+      if (!day) return 0;
+      let done = 0;
+      const total = 11; // 4 vitamins + 1 gym active + 1 meditation + 3 goals + 1 gratitude + 1 mood
+      if (day.vitamins.protein) done++;
+      if (day.vitamins.creatine) done++;
+      if (day.vitamins.vitD) done++;
+      if (day.vitamins.magnesium) done++;
+      if (day.gym.back || day.gym.upper || day.gym.legs || day.gym.accessory) done++;
+      if (day.meditation) done++;
+      day.goals.forEach(g => { if (g.done) done++; });
+      if (day.gratitude.some(t => t && t.trim().length > 0)) done++;
+      if (day.mood > 0) done++;
+      return Math.round((done / total) * 100);
+    }
+
+    function isDayActive(day) {
+      if (!day) return false;
+      return calculateCompletion(day) > 0;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let cursor = new Date(today);
+
+      // If today isn't started yet, check from yesterday
+      if (!isDayActive(allData[formatDateKey(cursor)])) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (true) {
+        const key = formatDateKey(cursor);
+        if (isDayActive(allData[key])) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // =========================================================
+    // 4. Nested Property Access Helpers
+    // =========================================================
+    function getNested(obj, path) {
+      return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+    }
+
+    function setNested(obj, path, value) {
+      const parts = path.split('.');
+      const last = parts.pop();
+      const target = parts.reduce((acc, part) => acc[part], obj);
+      target[last] = value;
+    }
+
+    // =========================================================
+    // 5. Render Today / Selected Date View
+    // =========================================================
+    function renderDay() {
+      const key = formatDateKey(selectedDate);
+      const todayKey = formatDateKey(new Date());
+      const data = getDayData(key);
+
+      document.getElementById('day-of-year-label').textContent = `Өдөр ${getDayOfYear(selectedDate)} / 365`;
+      document.getElementById('current-date-label').textContent = formatMongolianDate(selectedDate);
+
+      const isToday = key === todayKey;
+      document.getElementById('today-pill').classList.toggle('hidden', !isToday);
+      const jumpWrap = document.getElementById('jump-today-wrap');
+      jumpWrap.classList.toggle('hidden', isToday);
+      jumpWrap.classList.toggle('flex', !isToday);
+
+      // Populate checkboxes & text inputs
+      document.querySelectorAll('[data-field]').forEach(el => {
+        const path = el.getAttribute('data-field');
+        const val = getNested(data, path);
+        if (el.type === 'checkbox') {
+          el.checked = Boolean(val);
+        } else {
+          el.value = val || '';
+        }
+      });
+
+      // Mood buttons
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const val = Number(btn.dataset.mood);
+        if (val === data.mood) {
+          btn.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'scale-105');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'scale-105');
+          btn.classList.add('border-transparent');
+        }
+      });
+
+      // Stress buttons
+      document.querySelectorAll('.stress-btn').forEach(btn => {
+        const val = Number(btn.dataset.stress);
+        if (val === data.stress) {
+          btn.classList.add('border-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60', 'text-amber-700', 'dark:text-amber-300');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('border-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60', 'text-amber-700', 'dark:text-amber-300');
+          btn.classList.add('border-transparent');
+        }
+      });
+
+      // Progress bar
+      const pct = calculateCompletion(data);
+      document.getElementById('daily-progress-text').textContent = `${pct}%`;
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+
+      // Top streak
+      const streak = calculateStreak();
+      document.getElementById('streak-count-top').textContent = streak;
+    }
+
+    // Bind field updates
+    document.querySelectorAll('[data-field]').forEach(el => {
+      const eventName = el.type === 'checkbox' ? 'change' : 'input';
+      el.addEventListener(eventName, () => {
+        const key = formatDateKey(selectedDate);
+        const data = getDayData(key);
+        const path = el.getAttribute('data-field');
+        const value = el.type === 'checkbox' ? el.checked : el.value;
+        setNested(data, path, value);
+        saveAllData(allData);
+
+        const pct = calculateCompletion(data);
+        document.getElementById('daily-progress-text').textContent = `${pct}%`;
+        document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+        document.getElementById('streak-count-top').textContent = calculateStreak();
+      });
+    });
+
+    // Mood click
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = formatDateKey(selectedDate);
+        const data = getDayData(key);
+        data.mood = Number(btn.dataset.mood);
+        saveAllData(allData);
+        renderDay();
+      });
+    });
+
+    // Stress click
+    document.querySelectorAll('.stress-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = formatDateKey(selectedDate);
+        const data = getDayData(key);
+        data.stress = Number(btn.dataset.stress);
+        saveAllData(allData);
+        renderDay();
+      });
+    });
+
+    // Date navigation
+    document.getElementById('prev-day-btn').addEventListener('click', () => {
+      selectedDate.setDate(selectedDate.getDate() - 1);
+      renderDay();
+    });
+    document.getElementById('next-day-btn').addEventListener('click', () => {
+      selectedDate.setDate(selectedDate.getDate() + 1);
+      renderDay();
+    });
+    document.getElementById('jump-today-btn').addEventListener('click', () => {
+      selectedDate = new Date();
+      selectedDate.setHours(0, 0, 0, 0);
+      renderDay();
+    });
+
+    // =========================================================
+    // 6. Tab Navigation
+    // =========================================================
+    function switchTab(tabName) {
+      ['today', 'meditation', 'history'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('dark:text-indigo-400', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+      if (tabName === 'history') {
+        renderHistory();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================
+    // 7. Breathing & Meditation Timer (4-2-6-2)
+    // =========================================================
+    const PHASES = [
+      { key: 'inhale', label: 'АВАХ', sec: 4, cls: 'phase-inhale' },
+      { key: 'hold', label: 'ТОГТООХ', sec: 2, cls: 'phase-hold' },
+      { key: 'exhale', label: 'ГАРГАХ', sec: 6, cls: 'phase-exhale' },
+      { key: 'rest', label: 'ХҮЛЭЭХ', sec: 2, cls: 'phase-rest' }
+    ];
+
+    let sessionDuration = 600; // default 10 min
+    let timeRemaining = 600;
+    let isRunning = false;
+    let timerInterval = null;
+    let phaseIndex = 0;
+    let phaseSecLeft = PHASES[0].sec;
+
+    const breathCircle = document.getElementById('breath-circle');
+    const breathPhaseLabel = document.getElementById('breath-phase-label');
+    const breathPhaseSec = document.getElementById('breath-phase-sec');
+    const sessionTimeLeftEl = document.getElementById('session-time-left');
+    const startBtn = document.getElementById('breath-start-btn');
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateGuideHighlight(elapsed) {
+      const steps = [
+        { id: 'guide-step-1', min: 0, max: 120 },
+        { id: 'guide-step-2', min: 120, max: 600 },
+        { id: 'guide-step-3', min: 600, max: 810 },
+        { id: 'guide-step-4', min: 810, max: 9999 }
+      ];
+      steps.forEach(s => {
+        const el = document.getElementById(s.id);
+        const active = isRunning && elapsed >= s.min && elapsed < s.max;
+        el.classList.toggle('border-indigo-500', active);
+        el.classList.toggle('bg-indigo-50/70', active);
+        el.classList.toggle('dark:bg-indigo-950/30', active);
+      });
+    }
+
+    function applyPhaseUI() {
+      const p = PHASES[phaseIndex];
+      breathCircle.classList.remove('phase-inhale', 'phase-hold', 'phase-exhale', 'phase-rest');
+      if (isRunning) {
+        breathCircle.classList.add(p.cls);
+        breathPhaseLabel.textContent = p.label;
+      } else {
+        breathPhaseLabel.textContent = 'БЭЛЭН';
+      }
+      breathPhaseSec.textContent = phaseSecLeft;
+    }
+
+    function stopTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      startBtn.textContent = 'Эхлэх';
+      breathCircle.classList.remove('phase-inhale', 'phase-hold', 'phase-exhale', 'phase-rest');
+      breathPhaseLabel.textContent = 'ЗОГССОН';
+      updateGuideHighlight(-1);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timeRemaining = sessionDuration;
+      phaseIndex = 0;
+      phaseSecLeft = PHASES[0].sec;
+      sessionTimeLeftEl.textContent = formatMMSS(timeRemaining);
+      breathPhaseLabel.textContent = 'БЭЛЭН';
+      breathPhaseSec.textContent = phaseSecLeft;
+    }
+
+    function tickTimer() {
+      if (timeRemaining <= 0) {
+        stopTimer();
+        document.getElementById('meditation-modal').classList.remove('hidden');
+        document.getElementById('meditation-modal').classList.add('flex');
+        return;
+      }
+      timeRemaining--;
+      phaseSecLeft--;
+      if (phaseSecLeft <= 0) {
+        phaseIndex = (phaseIndex + 1) % PHASES.length;
+        phaseSecLeft = PHASES[phaseIndex].sec;
+      }
+      sessionTimeLeftEl.textContent = formatMMSS(timeRemaining);
+      applyPhaseUI();
+      updateGuideHighlight(sessionDuration - timeRemaining);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (isRunning) {
+        stopTimer();
+      } else {
+        isRunning = true;
+        startBtn.textContent = 'Түр зогсоох';
+        applyPhaseUI();
+        updateGuideHighlight(sessionDuration - timeRemaining);
+        timerInterval = setInterval(tickTimer, 1000);
+      }
+    });
+
+    document.getElementById('breath-reset-btn').addEventListener('click', resetTimer);
+
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sessionDuration = Number(btn.dataset.duration);
+        document.querySelectorAll('.dur-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('bg-white', active);
+          b.classList.toggle('dark:bg-slate-900', active);
+          b.classList.toggle('text-indigo-600', active);
+          b.classList.toggle('dark:text-indigo-400', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-slate-500', !active);
+          b.classList.toggle('dark:text-slate-400', !active);
+        });
+        resetTimer();
+      });
+    });
+
+    // Meditation completion modal
+    document.getElementById('modal-cancel').addEventListener('click', () => {
+      document.getElementById('meditation-modal').classList.add('hidden');
+      document.getElementById('meditation-modal').classList.remove('flex');
+    });
+    document.getElementById('modal-confirm').addEventListener('click', () => {
+      const todayKey = formatDateKey(new Date());
+      const data = getDayData(todayKey);
+      data.meditation = true;
+      saveAllData(allData);
+      renderDay();
+      document.getElementById('meditation-modal').classList.add('hidden');
+      document.getElementById('meditation-modal').classList.remove('flex');
+      showToast('Бясалгал тэмдэглэгдлээ ✨');
+    });
+
+    // =========================================================
+    // 8. History & Stats View
+    // =========================================================
+    function renderHistory() {
+      const keys = Object.keys(allData);
+      let totalActive = 0;
+      let gymDays = 0;
+      let vitDays = 0;
+      let moodSum = 0;
+      let moodCount = 0;
+
+      keys.forEach(k => {
+        const d = allData[k];
+        if (!d) return;
+        if (isDayActive(d)) totalActive++;
+        if (d.gym && (d.gym.back || d.gym.upper || d.gym.legs || d.gym.accessory)) gymDays++;
+        if (d.vitamins && (d.vitamins.protein || d.vitamins.creatine || d.vitamins.vitD || d.vitamins.magnesium)) vitDays++;
+        if (d.mood && d.mood > 0) {
+          moodSum += d.mood;
+          moodCount++;
+        }
+      });
+
+      const streak = calculateStreak();
+      document.getElementById('stat-total-days').textContent = totalActive;
+      document.getElementById('stat-streak').textContent = streak;
+      document.getElementById('stat-gym-days').textContent = gymDays;
+      document.getElementById('stat-vitamins').textContent = `${vitDays} өдөр`;
+      document.getElementById('stat-avg-mood').textContent = moodCount > 0 ? (moodSum / moodCount).toFixed(1) : '—';
+
+      // Heatmap: recent 90 days
+      const grid = document.getElementById('heatmap-grid');
+      grid.innerHTML = '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (let i = 89; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = formatDateKey(d);
+        const pct = calculateCompletion(allData[key]);
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.title = `${key}: ${pct}%`;
+        cell.className = 'aspect-square rounded-md transition active:scale-90 ';
+        if (pct === 0) {
+          cell.className += 'bg-slate-200 dark:bg-slate-800';
+        } else if (pct < 40) {
+          cell.className += 'bg-indigo-300 dark:bg-indigo-800';
+        } else if (pct < 80) {
+          cell.className += 'bg-indigo-500';
+        } else {
+          cell.className += 'bg-emerald-500';
+        }
+
+        cell.addEventListener('click', () => {
+          selectedDate = new Date(d);
+          renderDay();
+          switchTab('today');
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    // =========================================================
+    // 9. Export JSON / CSV
+    // =========================================================
+    function triggerDownload(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const content = JSON.stringify(allData, null, 2);
+      triggerDownload(content, `daily_365_backup_${formatDateKey(new Date())}.json`, 'application/json');
+      showToast('JSON файл татагдлаа');
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const headers = ['Date', 'Protein', 'Creatine', 'VitD', 'Magnesium', 'Gym_Back', 'Gym_Upper', 'Gym_Legs', 'Gym_Accessory', 'Meditation', 'Mood', 'Stress', 'Reflection'];
+      const rows = [headers.join(',')];
+      Object.keys(allData).sort().forEach(date => {
+        const d = allData[date];
+        const ref = (d.reflection || '').replace(/"/g, '""');
+        rows.push([
+          date,
+          d.vitamins.protein ? 1 : 0,
+          d.vitamins.creatine ? 1 : 0,
+          d.vitamins.vitD ? 1 : 0,
+          d.vitamins.magnesium ? 1 : 0,
+          d.gym.back ? 1 : 0,
+          d.gym.upper ? 1 : 0,
+          d.gym.legs ? 1 : 0,
+          d.gym.accessory ? 1 : 0,
+          d.meditation ? 1 : 0,
+          d.mood || '',
+          d.stress || '',
+          `"${ref}"`
+        ].join(','));
+      });
+      triggerDownload('\uFEFF' + rows.join('\n'), `daily_365_backup_${formatDateKey(new Date())}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV файл татагдлаа');
+    });
+
+    // Initial Render
+    renderDay();
+  </script>
+</body>
+</html>
